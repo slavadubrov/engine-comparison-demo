@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Engine Comparison — Multimodal Image Benchmark (Food-101 Dataset)
 =============================================================
@@ -40,6 +39,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from engine_comparison.benchmarks.tabular import timeit
 from engine_comparison.constants import (
     BENCHMARKS_OUTPUT_DIR,
     DEFAULT_BENCHMARK_RUNS,
@@ -48,7 +48,6 @@ from engine_comparison.constants import (
     MULTIMODAL_JSON_OUTPUT,
     TARGET_IMAGE_SIZE,
 )
-from engine_comparison.benchmarks.tabular import timeit
 from engine_comparison.data.loader import load_food101_images
 
 console = Console()
@@ -157,15 +156,18 @@ def save_chart(
     daft_results: dict,
     output_path: str = MULTIMODAL_CHART_OUTPUT,
 ) -> None:
-    operations = ["Total Pipeline"]
-    p_times = [pandas_results.get(op, 0) for op in operations]
-    d_times = [daft_results.get(op, 0) for op in operations]
+    operations = OPERATIONS
+    for op in operations:
+        if pandas_results.get(op) is None or daft_results.get(op) is None:
+            raise ValueError(f"Missing timing for {op}")
+    p_times = [pandas_results[op] for op in operations]
+    d_times = [daft_results[op] for op in operations]
 
     x = np.arange(len(operations))
     width = 0.30
 
     fig, ax = plt.subplots(figsize=(10, 6))
-    bars_p = ax.bar(
+    ax.bar(
         x - width / 2,
         p_times,
         width,
@@ -173,7 +175,7 @@ def save_chart(
         color="#e74c3c",
         edgecolor="white",
     )
-    bars_d = ax.bar(
+    ax.bar(
         x + width / 2,
         d_times,
         width,

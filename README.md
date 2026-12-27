@@ -1,5 +1,14 @@
 # Engine Comparison Demo
 
+![Compare data engines on the same work. Shared data, benchmarks, report.](docs/workflow.svg)
+
+With [uv](https://docs.astral.sh/uv/) and Make, run these commands from the repository root. Python 3.14 is the default.
+
+```sh
+make setup
+make test
+```
+
 **Companion repository for the article [Data Processing Engines: Polars, DataFusion, Ray, and Spark](https://slavadubrov.github.io/blog/2026/02/21/modern-data-processing-engines/).**
 
 This repository provides hands-on benchmarking and exploration of modern DataFrame engines — Pandas, Polars, DataFusion, Daft, and native Rust implementations. Uses NYC taxi trips and Food-101 photos; the API notebook also generates a small synthetic events table.

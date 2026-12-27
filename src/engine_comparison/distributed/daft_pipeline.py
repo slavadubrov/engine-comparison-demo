@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Engine Comparison — Daft: Distributed Image Embedding Pipeline
 ==========================================================
@@ -80,7 +79,14 @@ class ImageEmbedder:
                     f"Expected 512-dim embedding, got {emb_array.shape}"
                 )
                 embeddings.append(emb_array)
-            except Exception as e:
+            except (
+                OSError,
+                ValueError,
+                TypeError,
+                RuntimeError,
+                AssertionError,
+                Image.DecompressionBombError,
+            ):
                 embeddings.append(default_embedding)
 
         # Convert to 2D numpy array for Daft
@@ -139,7 +145,7 @@ def main():
     all_emb = np.array(results.select("embedding").to_pandas()["embedding"].tolist())
     dim = all_emb.shape[1]
     nonzero_rate = (all_emb != 0).mean()
-    print(f"\n── Embedding Stats ──")
+    print("\n── Embedding Stats ──")
     print(f"  dimensionality: {dim}")
     print(f"  non-zero rate:  {nonzero_rate:.2%}")
 

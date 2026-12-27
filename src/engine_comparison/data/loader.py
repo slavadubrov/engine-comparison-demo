@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Data Loader — Downloads and caches real-world benchmark datasets.
 =================================================================

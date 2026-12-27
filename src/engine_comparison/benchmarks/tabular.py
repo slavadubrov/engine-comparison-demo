@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Engine Comparison — Single-Node Tabular Benchmark (NYC Taxi Data)
 ============================================================

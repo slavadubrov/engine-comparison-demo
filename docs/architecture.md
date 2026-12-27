@@ -117,10 +117,9 @@ Key observations:
 
 ```python
 df = spark.read.parquet("s3a://lake/taxi/")
-df.filter(col("fare_amount") > 30) \
-  .join(zones, on="location_id") \
-  .groupBy("borough").agg(sum("total_amount")) \
-  .write.parquet("s3a://warehouse/report/")
+df.filter(col("fare_amount") > 30).join(zones, on="location_id").groupBy("borough").agg(
+    sum("total_amount")
+).write.parquet("s3a://warehouse/report/")
 ```
 
 ### Ray Data — GPU Inference
@@ -135,7 +134,7 @@ ds.map_batches(
     ImageClassifier,
     compute=ActorPoolStrategy(size=1),  # Single GPU
     num_gpus=1,
-    batch_size=32
+    batch_size=32,
 ).write_parquet("s3://bucket/predictions/")
 ```
 
@@ -152,9 +151,9 @@ Key features:
 
 ```python
 df = daft.read_parquet("s3://bucket/image_metadata.parquet")
-df.with_column("bytes", col("image_url").download()) \
-  .with_column("embedding", ImageEmbedder(col("bytes"))) \
-  .write_parquet("s3://bucket/embeddings/")
+df.with_column("bytes", col("image_url").download()).with_column(
+    "embedding", ImageEmbedder(col("bytes"))
+).write_parquet("s3://bucket/embeddings/")
 ```
 
 Key features:
