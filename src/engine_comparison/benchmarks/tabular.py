@@ -24,7 +24,7 @@ import glob
 import json
 import os
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import daft
@@ -345,7 +345,7 @@ def save_json_report(
     """Save benchmark results as JSON for aggregation with Rust benchmarks."""
     report = {
         "benchmark": "tabular",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "dataset": dataset_info,
         "results": all_results,
     }

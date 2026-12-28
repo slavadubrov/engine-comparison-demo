@@ -44,10 +44,14 @@ class ImageEmbedder:
             from transformers.models.clip.processing_clip import CLIPProcessor
 
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32").to(
-            self.device
+        self.model = CLIPModel.from_pretrained(
+            "openai/clip-vit-base-patch32",
+            revision="3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+        ).to(self.device)
+        self.processor = CLIPProcessor.from_pretrained(
+            "openai/clip-vit-base-patch32",
+            revision="3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
         )
-        self.processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
         self.model.eval()
 
     @daft.method.batch(

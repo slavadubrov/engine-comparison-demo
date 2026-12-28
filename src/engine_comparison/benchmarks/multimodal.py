@@ -26,7 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import daft
 import matplotlib
@@ -226,7 +226,7 @@ def save_json_report(
     """Save benchmark results as JSON for aggregation with Rust benchmarks."""
     report = {
         "benchmark": "multimodal",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "dataset": dataset_info,
         "results": {
             "Pandas + Pillow": pandas_results,
