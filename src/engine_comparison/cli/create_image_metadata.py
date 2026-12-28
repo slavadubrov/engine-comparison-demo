@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Create image metadata parquet for Daft pipeline.
 

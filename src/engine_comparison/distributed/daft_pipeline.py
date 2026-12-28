@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Engine Comparison — Daft: Distributed Image Embedding Pipeline
 ==========================================================
@@ -45,10 +44,14 @@ class ImageEmbedder:
             from transformers.models.clip.processing_clip import CLIPProcessor
 
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32").to(
-            self.device
+        self.model = CLIPModel.from_pretrained(
+            "openai/clip-vit-base-patch32",
+            revision="3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+        ).to(self.device)
+        self.processor = CLIPProcessor.from_pretrained(
+            "openai/clip-vit-base-patch32",
+            revision="3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
         )
-        self.processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
         self.model.eval()
 
     @daft.method.batch(
@@ -80,7 +83,14 @@ class ImageEmbedder:
                     f"Expected 512-dim embedding, got {emb_array.shape}"
                 )
                 embeddings.append(emb_array)
-            except Exception as e:
+            except (
+                OSError,
+                ValueError,
+                TypeError,
+                RuntimeError,
+                AssertionError,
+                Image.DecompressionBombError,
+            ):
                 embeddings.append(default_embedding)
 
         # Convert to 2D numpy array for Daft
@@ -139,7 +149,7 @@ def main():
     all_emb = np.array(results.select("embedding").to_pandas()["embedding"].tolist())
     dim = all_emb.shape[1]
     nonzero_rate = (all_emb != 0).mean()
-    print(f"\n── Embedding Stats ──")
+    print("\n── Embedding Stats ──")
     print(f"  dimensionality: {dim}")
     print(f"  non-zero rate:  {nonzero_rate:.2%}")
 

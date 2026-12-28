@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Data Loader — Downloads and caches real-world benchmark datasets.
 =================================================================
@@ -177,7 +176,7 @@ def load_food101_images(n_images: int = DEFAULT_N_IMAGES) -> Path:
         "ethz/food101",
         split="train",
         streaming=True,
-        trust_remote_code=False,
+        revision="83488de741c1bd1ce27aa6a2b33e19c7bdf92ca9",
     )
 
     with Progress(

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Engine Comparison — Results Aggregator
 ================================
@@ -12,7 +11,6 @@ Usage:
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import matplotlib
 import matplotlib.pyplot as plt
@@ -207,8 +205,7 @@ def render_multimodal_table(results: dict[str, dict]) -> None:
             row.append(f"{t:.3f}s")
             if pandas_t > 0 and t > 0:
                 speedup = pandas_t / t
-                if speedup > best_speedup:
-                    best_speedup = speedup
+                best_speedup = max(best_speedup, speedup)
 
         row.append(
             f"[bold green]{best_speedup:.1f}×[/]" if best_speedup > 1 else "[dim]—[/]"

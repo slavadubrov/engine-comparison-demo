@@ -9,19 +9,14 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3.11 \
-    python3.11-venv \
-    python3.11-dev \
-    python3-pip \
+    build-essential \
+    libjpeg-dev \
+    zlib1g-dev \
     openjdk-17-jre-headless \
     curl \
     wget \
     git \
     && rm -rf /var/lib/apt/lists/*
-
-# Set Python 3.11 as default
-RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.11 1 \
-    && update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.11 1
 
 # Set JAVA_HOME for Spark
 ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
@@ -47,10 +42,13 @@ RUN curl -fsSL https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-aws/${HAD
 # Install uv for fast package management
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
+RUN useradd --create-home --uid 10001 benchmark && mkdir /app && chown benchmark /app
 WORKDIR /app
+USER benchmark
+ENV UV_PYTHON=3.14
 
 # Copy project files
-COPY pyproject.toml uv.lock ./
+COPY pyproject.toml uv.lock README.md ./
 COPY src/ ./src/
 
 # Install dependencies (including distributed extras)
@@ -62,8 +60,6 @@ ENV PYTHONPATH="/app/src:${PYTHONPATH}"
 
 # Configure AWS S3 endpoint for MinIO
 ENV AWS_ENDPOINT_URL=http://minio:9000
-ENV AWS_ACCESS_KEY_ID=minioadmin
-ENV AWS_SECRET_ACCESS_KEY=minioadmin
 ENV AWS_DEFAULT_REGION=us-east-1
 
 # Default command

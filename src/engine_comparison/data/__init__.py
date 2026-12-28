@@ -3,4 +3,4 @@
 
 from engine_comparison.data.loader import load_food101_images, load_nyc_taxi
 
-__all__ = ["load_nyc_taxi", "load_food101_images"]
+__all__ = ["load_food101_images", "load_nyc_taxi"]

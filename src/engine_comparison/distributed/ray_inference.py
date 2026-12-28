@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Engine Comparison — Ray Data: Distributed GPU Inference on Real Images
 =================================================================
@@ -105,7 +104,6 @@ def main():
     results.show(10)
 
     # Class distribution (top-5)
-    import pandas as pd
 
     sample = results.to_pandas()
     class_counts = sample["prediction"].value_counts().head(5)
@@ -115,7 +113,7 @@ def main():
 
     # Confidence stats
     conf = sample["confidence"]
-    print(f"\n── Confidence Stats ──")
+    print("\n── Confidence Stats ──")
     print(f"  avg={conf.mean():.4f}  min={conf.min():.4f}  max={conf.max():.4f}")
 
     ray.shutdown()

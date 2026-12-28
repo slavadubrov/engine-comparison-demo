@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Data Upload CLI - Upload local data to MinIO/S3 for distributed pipelines.
 
@@ -79,7 +78,7 @@ def main() -> None:
 Examples:
   Upload Food-101 images:
     python -m engine_comparison.cli.upload --source .data/food101 --dest bucket/images/
-    
+
   Upload NYC Taxi data:
     python -m engine_comparison.cli.upload --source .data/nyc_taxi --dest lake/taxi/
         """,

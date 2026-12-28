@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Engine Comparison — PySpark: Distributed Tabular ETL on NYC Taxi Data
 ================================================================
