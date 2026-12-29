@@ -1,27 +1,58 @@
 {
   "benchmark": "tabular",
-  "timestamp": "2026-10-02T18:50:07.504695+00:00",
+  "timestamp": "2026-12-29T17:14:33+00:00",
   "dataset": {
     "name": "NYC Yellow Taxi",
     "year": 2024,
     "rows": 41169720,
     "columns": 19,
     "size_mb": 660.9,
-    "result_rows": 20,
     "runs": 3
+  },
+  "cpu_cores": 18,
+  "threads": 18,
+  "versions": {
+    "Pandas": "3.0.0",
+    "Polars": "1.37.1",
+    "DataFusion": "51.0.0",
+    "Daft": "0.7.26",
+    "PyArrow": "25.0.1",
+    "Python": "3.14.10"
   },
   "results": {
     "Pandas": {
-      "ETL Pipeline": 4.670106042001862
+      "ETL Pipeline": 1.6747
     },
     "Polars": {
-      "ETL Pipeline": 0.6250084999992396
+      "ETL Pipeline": 0.3623
     },
     "DataFusion": {
-      "ETL Pipeline": 0.40386633300659014
+      "ETL Pipeline": 0.2163
     },
     "Daft": {
-      "ETL Pipeline": 0.735106749998522
+      "ETL Pipeline": 0.3419
     }
+  },
+  "run_seconds": {
+    "Pandas": [
+      1.8409,
+      1.6468,
+      1.6747
+    ],
+    "Polars": [
+      0.445,
+      0.3623,
+      0.338
+    ],
+    "DataFusion": [
+      0.2694,
+      0.2082,
+      0.2163
+    ],
+    "Daft": [
+      1.008,
+      0.3419,
+      0.3301
+    ]
   }
 }
