@@ -1,6 +1,5 @@
 # syntax=docker/dockerfile:1
-# Engine Comparison Demo - GPU-enabled container for distributed pipelines
-# Supports: Spark, Ray, Daft with CUDA acceleration
+# One image for the Spark, Ray and Daft containers of docker-compose.yml
 
 FROM nvidia/cuda:12.2.2-runtime-ubuntu22.04
 
@@ -9,9 +8,6 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libjpeg-dev \
-    zlib1g-dev \
     openjdk-17-jre-headless \
     curl \
     wget \
@@ -42,7 +38,10 @@ RUN curl -fsSL https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-aws/${HAD
 # Install uv for fast package management
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
-RUN useradd --create-home --uid 10001 benchmark && mkdir /app && chown benchmark /app
+# Spark writes its logs and the files of a running job below /opt/spark.
+RUN useradd --create-home --uid 10001 benchmark \
+    && mkdir -p /app /opt/spark/logs /opt/spark/work \
+    && chown benchmark /app /opt/spark/logs /opt/spark/work
 WORKDIR /app
 USER benchmark
 ENV UV_PYTHON=3.14
@@ -52,7 +51,7 @@ COPY pyproject.toml uv.lock README.md ./
 COPY src/ ./src/
 
 # Install dependencies (including distributed extras)
-RUN uv sync --frozen --extra distributed --extra notebook
+RUN uv sync --frozen --no-dev --extra distributed --extra notebook
 
 # Make venv Python the default (must be AFTER uv sync creates it)
 ENV PATH="/app/.venv/bin:${PATH}"

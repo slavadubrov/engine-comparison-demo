@@ -1,16 +1,17 @@
-"""
-Engine Comparison — PySpark: Distributed Tabular ETL on NYC Taxi Data
-================================================================
-Spark's strength: large distributed joins with fault tolerance and AQE.
+"""Rank the taxi zones of each borough by revenue, on a Spark cluster.
 
-This runs the same NYC Taxi ETL pipeline from bench_tabular.py, but
-distributed across a Spark cluster for data-lake-scale volumes.
+Reads the trips and the zone table, keeps trips with a fare over 10 and a distance
+over 0, joins the zones, sums the revenue by zone and ranks the zones inside each
+borough. Writes one folder of Parquet files for each borough.
+
+This is close to the query in benchmarks/tabular.py but not the same: tabular.py
+has no filter on the distance and returns the 20 zones with the highest revenue.
 
 Usage:
-  spark-submit spark_etl.py \\
-      --orders s3a://lake/nyc_taxi/yellow_tripdata_*.parquet \\
-      --zones  s3a://lake/nyc_taxi/taxi_zone_lookup.csv \\
-      --output s3a://warehouse/nyc_taxi_report/
+    spark-submit spark_etl.py \\
+        --orders "s3a://lake/taxi/*.parquet" \\
+        --zones  s3a://lake/taxi/taxi_zone_lookup.csv \\
+        --output s3a://warehouse/taxi_report/
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ from pyspark.sql.window import Window
 
 def create_session() -> SparkSession:
     return (
-        SparkSession.builder.appName("EngineWars_NYC_Taxi_ETL")
+        SparkSession.builder.appName("engine-comparison-taxi-report")
         .config("spark.sql.adaptive.enabled", "true")
         .config("spark.sql.adaptive.coalescePartitions.enabled", "true")
         .config("spark.sql.adaptive.skewJoin.enabled", "true")
@@ -34,7 +35,7 @@ def create_session() -> SparkSession:
     )
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--orders", default="s3a://lake/taxi/*.parquet")
     parser.add_argument("--zones", default="s3a://lake/taxi/taxi_zone_lookup.csv")
@@ -51,7 +52,6 @@ def main():
         .csv(args.zones)
     )
 
-    # Same ETL as bench_tabular: filter → join → aggregate → rank
     window = Window.partitionBy("Borough").orderBy(F.desc("revenue"))
 
     report = (
@@ -74,7 +74,6 @@ def main():
     elapsed = time.perf_counter() - t0
     row_count = report.count()
 
-    # --- Summary stats ---
     stats = report.agg(
         F.sum("revenue").alias("total_revenue"),
         F.sum("trips").alias("total_trips"),
@@ -82,12 +81,12 @@ def main():
         F.countDistinct("Zone").alias("zones"),
     ).collect()[0]
 
-    print(f"\n✓ {row_count:,} rows written in {elapsed:.1f}s → {args.output}")
+    print(f"\n{row_count:,} rows in {elapsed:.1f} s, written to {args.output}")
     print(f"  Total revenue: ${stats['total_revenue']:,.2f}")
     print(f"  Total trips:   {stats['total_trips']:,}")
     print(f"  Boroughs: {stats['boroughs']}  |  Zones: {stats['zones']}")
 
-    print("\n── Top 3 Zones per Borough ──")
+    print("\nThe three zones with the highest revenue in each borough:")
     report.filter(F.col("rank") <= 3).show(20, truncate=False)
 
     spark.stop()
