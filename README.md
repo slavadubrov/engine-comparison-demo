@@ -31,7 +31,8 @@ the same day, needed 0.9 s with one thread and 0.08 s with 18. Test the versions
 
 Each number is the median of three runs on 29 December 2026: Apple M5 Max, 18 cores, 64 GB, Python 3.14. The numbers
 come from [thread_results.json](benchmarks/thread_results.json) and
-[multimodal_results.json](benchmarks/multimodal_results.json).
+[multimodal_results.json](benchmarks/multimodal_results.json). A second run two hours later, while the computer did other
+work, took up to 18% longer. The factors between the engines with 18 threads stayed the same.
 
 The Rust program uses the crates polars 0.46 and image 0.25. Its numbers are from 2 October 2026, when the computer was
 busy with other work. The article shows a run from the same day, with 4.67 s for Pandas. The lock file of its charts is
