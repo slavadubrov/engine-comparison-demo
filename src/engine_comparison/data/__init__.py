@@ -1,6 +1,1 @@
-# engine_comparison.data
-"""Data loading and download utilities."""
-
-from engine_comparison.data.loader import load_food101_images, load_nyc_taxi
-
-__all__ = ["load_food101_images", "load_nyc_taxi"]
+"""Download the taxi trips and the photos."""

@@ -1,6 +1,6 @@
 {
   "benchmark": "multimodal",
-  "timestamp": "2026-10-02T18:50:12.640613+00:00",
+  "timestamp": "2026-12-29T20:33:17+00:00",
   "dataset": {
     "name": "Food-101",
     "images": 500,
@@ -8,15 +8,33 @@
       224,
       224
     ],
-    "cpu_cores": 18,
     "runs": 3
+  },
+  "cpu_cores": 18,
+  "threads": 18,
+  "versions": {
+    "Pandas + Pillow": "3.1.2 + 13.0.0",
+    "Daft": "0.7.26",
+    "Python": "3.14.10"
   },
   "results": {
     "Pandas + Pillow": {
-      "Total Pipeline": 0.5522666670003673
+      "Total Pipeline": 0.5145
     },
     "Daft": {
-      "Total Pipeline": 0.3421641669992823
+      "Total Pipeline": 0.1821
     }
+  },
+  "run_seconds": {
+    "Pandas + Pillow": [
+      0.6362,
+      0.5145,
+      0.5064
+    ],
+    "Daft": [
+      1.331,
+      0.1821,
+      0.1755
+    ]
   }
 }

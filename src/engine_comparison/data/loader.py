@@ -1,53 +1,27 @@
-"""
-Data Loader — Downloads and caches real-world benchmark datasets.
-=================================================================
+"""Download the benchmark data once and keep it in .data/.
 
-Datasets:
-  1. NYC Yellow Taxi Trip Records  (~45 MB Parquet per month, ~2.9M rows)
-     Source: NYC Taxi & Limousine Commission (TLC)
-     URL:    https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+  - NYC Yellow Taxi trip records, one Parquet file for each month (661 MB for 2024)
+    https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+  - The table of the 265 taxi zones (CSV)
+  - Food-101 photos (28 MB for 500 photos)
+    https://huggingface.co/datasets/ethz/food101
 
-  2. NYC Taxi Zone Lookup           (~12 KB CSV, 265 rows)
-     Source: NYC TLC
-
-  3. Food-101 Images                (real food photos, configurable count)
-     Source: ETH Zurich / Hugging Face — ethz/food101
-
-All data is cached in .data/ so subsequent runs are instant.
+The benchmark scripts call these functions too. They download only what is missing.
 
 Usage:
-  # Pre-download everything (recommended before a live demo):
-  uv run python -m engine_comparison.data.loader
-
-  # Or just run a benchmark script — it auto-downloads on first run.
+    uv run python -m engine_comparison.data.loader
 """
 
 from __future__ import annotations
 
 import atexit
-import csv
 import gc
 import os
+import time
 import urllib.request
 from pathlib import Path
 
-# Disable HF Hub's telemetry to prevent background threads
-os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
-os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
-
-
-# Force cleanup before exit to prevent GIL errors
-def _cleanup():
-    """Force cleanup of all resources before Python shutdown."""
-    import gc
-
-    gc.collect()
-
-
-atexit.register(_cleanup)
-
 import pyarrow.parquet as pq
-from datasets import load_dataset
 from rich.console import Console
 from rich.progress import (
     BarColumn,
@@ -59,9 +33,10 @@ from rich.progress import (
 )
 
 from engine_comparison.constants import (
-    DATA_DIR,
     DEFAULT_N_IMAGES,
     DEFAULT_TAXI_YEAR,
+    IMAGES_DIR,
+    TAXI_DIR,
     TAXI_MONTHS,
     TAXI_TRIPS_URL,
     TAXI_ZONES_URL,
@@ -69,194 +44,164 @@ from engine_comparison.constants import (
 
 console = Console()
 
+MB = 1024 * 1024
+TIMEOUT_SECONDS = 60
+
 
 # ---------------------------------------------------------------------------
-# NYC Taxi data
+# Taxi trips
 # ---------------------------------------------------------------------------
 
 
-def _download(url: str, dest: Path, label: str = "Downloading") -> None:
-    """Download a file with a Rich progress bar."""
+def _download(url: str, dest: Path) -> None:
+    """Download a file. It gets its name only when all bytes have arrived.
+
+    A file under the final name counts as downloaded, so a part must not have it.
+    """
     dest.parent.mkdir(parents=True, exist_ok=True)
-
-    req = urllib.request.Request(url, headers={"User-Agent": "engine-wars-demo/0.1"})
-    with urllib.request.urlopen(req) as response:
-        total = int(response.headers.get("Content-Length", 0))
-
-        with Progress(
-            TextColumn("[bold blue]{task.description}"),
+    part = dest.with_name(f"{dest.name}.part")
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "engine-comparison-demo/0.1"}
+    )
+    with (
+        urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response,
+        open(part, "wb") as file,
+        Progress(
+            TextColumn("{task.description}"),
             BarColumn(),
             DownloadColumn(),
             TransferSpeedColumn(),
             TimeRemainingColumn(),
-        ) as progress:
-            task = progress.add_task(label, total=total or None)
-            with open(dest, "wb") as f:
-                while True:
-                    chunk = response.read(64 * 1024)
-                    if not chunk:
-                        break
-                    f.write(chunk)
-                    progress.advance(task, len(chunk))
+        ) as progress,
+    ):
+        size = int(response.headers.get("Content-Length", 0))
+        task = progress.add_task(dest.name, total=size or None)
+        while chunk := response.read(64 * 1024):
+            file.write(chunk)
+            progress.advance(task, len(chunk))
+
+    # A lost connection ends the loop without an error.
+    received = part.stat().st_size
+    if size and received != size:
+        raise ConnectionError(
+            f"{url}: received {received:,} of {size:,} bytes. Start the download again."
+        )
+    part.replace(dest)
 
 
-def load_nyc_taxi(
-    year: int = DEFAULT_TAXI_YEAR, months: list[int] | None = None
-) -> tuple[list[Path], Path]:
+def trips_pattern(year: int = DEFAULT_TAXI_YEAR) -> str:
+    """The pattern that matches the trip files of one year."""
+    return str(TAXI_DIR / f"yellow_tripdata_{year}-*.parquet")
+
+
+def _align_columns(trip_files: list[Path]) -> None:
+    """Rewrite each file that has other column types than the last month.
+
+    January 2023 stores the zones as int64, the other months of that year as int32,
+    and it writes airport_fee in lower case. Polars and DataFusion do not read such
+    files together.
     """
-    Download NYC Yellow Taxi trip data (Parquet) for multiple months and zone lookup (CSV).
-
-    Returns (list_of_trips_parquet_paths, zones_csv_path).
-    """
-    if months is None:
-        months = TAXI_MONTHS
-
-    taxi_dir = DATA_DIR / "nyc_taxi"
-    taxi_dir.mkdir(parents=True, exist_ok=True)
-
-    # --- Trip records ---
-    trips_paths = []
-
-    # We will use a single progress bar for all month downloads if needed
-    for month in months:
-        trips_path = taxi_dir / f"yellow_tripdata_{year}-{month:02d}.parquet"
-        trips_paths.append(trips_path)
-
-        if not trips_path.exists():
-            url = TAXI_TRIPS_URL.format(year=year, month=month)
-            console.print(
-                f"\n[bold cyan]Downloading NYC Yellow Taxi trips ({year}-{month:02d})...[/]"
+    expected = pq.read_schema(trip_files[-1])
+    for path in trip_files[:-1]:
+        schema = pq.read_schema(path)
+        if schema.equals(expected):
+            continue
+        if [n.lower() for n in schema.names] != [n.lower() for n in expected.names]:
+            raise ValueError(
+                f"{path.name} has other columns than {trip_files[-1].name}"
             )
-            _download(url, trips_path, f"yellow_tripdata_{year}-{month:02d}.parquet")
-            size_mb = trips_path.stat().st_size / (1024 * 1024)
-            console.print(f"  → Saved: [green]{size_mb:.1f} MB[/]")
-        else:
-            size_mb = trips_path.stat().st_size / (1024 * 1024)
-            console.print(f"  [dim]Cached: {trips_path.name} ({size_mb:.1f} MB)[/]")
+        table = pq.read_table(path).rename_columns(expected.names).cast(expected)
+        part = path.with_name(f"{path.name}.part")
+        pq.write_table(table, part, compression="zstd")
+        part.replace(path)
 
-    # --- Zone lookup ---
-    zones_path = taxi_dir / "taxi_zone_lookup.csv"
+
+def load_nyc_taxi(year: int = DEFAULT_TAXI_YEAR) -> tuple[list[Path], Path]:
+    """Return the trip files of the year and the zone table. Download what is missing."""
+    trip_files = []
+    for month in TAXI_MONTHS:
+        path = TAXI_DIR / f"yellow_tripdata_{year}-{month:02d}.parquet"
+        if not path.exists():
+            _download(TAXI_TRIPS_URL.format(year=year, month=month), path)
+        trip_files.append(path)
+    _align_columns(trip_files)
+
+    zones_path = TAXI_DIR / "taxi_zone_lookup.csv"
     if not zones_path.exists():
-        console.print("\n[bold cyan]Downloading taxi zone lookup...[/]")
-        _download(TAXI_ZONES_URL, zones_path, "taxi_zone_lookup.csv")
-    else:
-        console.print(f"\n  [dim]Cached: {zones_path.name}[/]")
+        _download(TAXI_ZONES_URL, zones_path)
+    return trip_files, zones_path
 
-    return trips_paths, zones_path
+
+def describe_trips(trip_files: list[Path]) -> dict:
+    """Rows, columns and size. Reads only the metadata of the files."""
+    metadata = [pq.read_metadata(path) for path in trip_files]
+    return {
+        "rows": sum(m.num_rows for m in metadata),
+        "columns": metadata[0].num_columns,
+        "size_mb": round(sum(path.stat().st_size for path in trip_files) / MB, 1),
+    }
 
 
 # ---------------------------------------------------------------------------
-# Food-101 images
+# Photos
 # ---------------------------------------------------------------------------
 
 
 def load_food101_images(n_images: int = DEFAULT_N_IMAGES) -> Path:
-    """
-    Download real food photos from the Food-101 dataset (ETH Zurich).
+    """Return the folder with at least n_images photos. Download them if needed."""
+    if len(list(IMAGES_DIR.glob("*.jpg"))) >= n_images:
+        return IMAGES_DIR
 
-    Uses HuggingFace `datasets` to stream images and save as JPEGs.
-    Returns the directory containing the image files.
-    """
-    images_dir = DATA_DIR / "food101"
-    images_dir.mkdir(parents=True, exist_ok=True)
+    # Imported here because the taxi benchmark does not need it.
+    # Its Hub client reads the two variables when it is imported.
+    os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+    os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
+    from datasets import load_dataset
 
-    existing = sorted(images_dir.glob("*.jpg"))
-    if len(existing) >= n_images:
-        console.print(
-            f"  [dim]Cached: {len(existing)} Food-101 images in {images_dir}[/]"
-        )
-        return images_dir
+    # The stream leaves threads behind that can crash Python when it stops.
+    atexit.register(gc.collect)
 
-    console.print(
-        f"\n[bold cyan]Downloading {n_images} Food-101 images from Hugging Face...[/]"
-    )
-
-    # Stream mode: downloads only what we need, no full dataset required
-    ds = load_dataset(
+    IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+    # Streaming reads only the photos that it needs, not the whole data set.
+    photos = load_dataset(
         "ethz/food101",
         split="train",
         streaming=True,
         revision="83488de741c1bd1ce27aa6a2b33e19c7bdf92ca9",
     )
-
     with Progress(
-        TextColumn("[bold blue]{task.description}"),
+        TextColumn("{task.description}"),
         BarColumn(),
-        TextColumn("{task.completed}/{task.total} images"),
+        TextColumn("{task.completed}/{task.total}"),
         TimeRemainingColumn(),
     ) as progress:
-        task = progress.add_task("Saving images", total=n_images)
-        for i, example in enumerate(ds):
-            if i >= n_images:
-                break
-            path = images_dir / f"food_{i:05d}.jpg"
+        task = progress.add_task("Food-101 photos", total=n_images)
+        for i, example in enumerate(photos.take(n_images)):
+            path = IMAGES_DIR / f"food_{i:05d}.jpg"
             if not path.exists():
-                img = example["image"]
-                # Convert to RGB if needed (some images might be RGBA/palette)
-                if img.mode != "RGB":
-                    img = img.convert("RGB")
-                img.save(path, "JPEG", quality=90)
+                example["image"].convert("RGB").save(path, "JPEG", quality=90)
             progress.advance(task)
 
-    # Clean up HF Hub connections to prevent hanging
-    del ds
+    # Close the connections to the Hub, otherwise the script can hang at the end.
+    del photos
     gc.collect()
-
-    saved = list(images_dir.glob("*.jpg"))
-    total_mb = sum(p.stat().st_size for p in saved) / (1024 * 1024)
-    console.print(f"  → {len(saved)} images saved ({total_mb:.1f} MB total)\n")
-    return images_dir
+    return IMAGES_DIR
 
 
-# ---------------------------------------------------------------------------
-# CLI: pre-download everything
-# ---------------------------------------------------------------------------
-
-
-def main():
-    console.print("\n[bold white on blue] Engine Comparison — Data Downloader [/]\n")
-    console.print("Downloading all benchmark datasets...\n")
-
-    trips_paths, zones_path = load_nyc_taxi()
-
-    # Show row count across all files
-    total_rows = 0
-    total_cols = 0
-    for trips_path in trips_paths:
-        parquet_file = pq.ParquetFile(str(trips_path))
-        try:
-            meta = parquet_file.metadata
-            total_rows += meta.num_rows
-            total_cols = meta.num_columns
-        finally:
-            # Explicitly close the ParquetFile to release resources
-            parquet_file.close()
-            del parquet_file
-
+def main() -> None:
+    trip_files, zones_path = load_nyc_taxi()
+    trips = describe_trips(trip_files)
     console.print(
-        f"  → Taxi trips: [green]{total_rows:,}[/] rows × {total_cols} cols "
-        f"({len(trips_paths)} files)"
+        f"Taxi trips: {trips['rows']:,} rows, {trips['columns']} columns, "
+        f"{trips['size_mb']} MB in {len(trip_files)} files"
     )
+    console.print(f"Taxi zones: {len(zones_path.read_text().splitlines()) - 1} rows")
 
-    with open(zones_path) as f:
-        n_zones = sum(1 for _ in csv.reader(f)) - 1
-    console.print(f"  → Taxi zones: [green]{n_zones}[/] rows\n")
+    photos = list(load_food101_images().glob("*.jpg"))
+    size = sum(path.stat().st_size for path in photos) / MB
+    console.print(f"Food-101:   {len(photos)} photos, {size:.0f} MB")
 
-    images_dir = load_food101_images(n_images=DEFAULT_N_IMAGES)
-    n_images = len(list(images_dir.glob("*.jpg")))
-    console.print(f"  → Food-101:   [green]{n_images}[/] images\n")
-
-    console.print("[bold green]✓ All data ready! Run the benchmarks:[/]")
-    console.print("  uv run python -m engine_comparison.benchmarks.tabular")
-    console.print("  uv run python -m engine_comparison.benchmarks.multimodal\n")
-
-    # Force cleanup before exit to prevent GIL threading errors
-    gc.collect()
-
-    # Give background threads time to finish
-    import time
-
-    time.sleep(0.1)
+    time.sleep(0.1)  # let the threads of the photo stream stop
 
 
 if __name__ == "__main__":

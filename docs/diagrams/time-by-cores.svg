@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="648" viewBox="0 0 840 648" role="img" preserveAspectRatio="xMidYMid meet" data-visual-system="byte-diagram-v2" data-theme="light" aria-labelledby="ec-time-by-cores-title ec-time-by-cores-desc" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
+<title id="ec-time-by-cores-title">18 cores make Pandas 1.2 times faster and the others 6 to 12 times</title><desc id="ec-time-by-cores-desc">Seconds for one query over 41,169,720 taxi trips when each engine may use 1, 2, 4, 8, 18 threads. Pandas: 1.87, 1.61, 1.54, 1.56, 1.53. Polars: 0.85, 0.43, 0.23, 0.13, 0.07. DataFusion: 1.39, 0.83, 0.41, 0.30, 0.21. Daft: 2.85, 1.46, 0.83, 0.50, 0.36. With 18 threads Pandas uses 1.4 cores on average, Polars 12.8, DataFusion 7.1, Daft 13.4.</desc>
+<style data-visual-system="byte-diagram-v2">* { animation: none !important; }</style>
+<defs><marker id="ec-time-by-cores-arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#17211B"/></marker><marker id="ec-time-by-cores-arrow-fail" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#F2148E"/></marker></defs>
+<rect width="840" height="648" rx="14" fill="#F7F7F4"/>
+<text x="32" y="48" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700" fill="#17211B">18 cores make Pandas 1.2 times faster and the others 6 to 12 times</text><text x="32" y="72" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#59645E">One query over 41,169,720 taxi trips. Median of 3 runs, Apple M5 Max, 29 December 2026</text>
+<text x="32" y="92" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#59645E">Pandas 3.1.2, Polars 2.2.0, DataFusion 56.0.0, Daft 0.7.26</text>
+<path d="M70 368H606" fill="none" stroke="#59645E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60" y="372.5" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="end">0</text>
+<path d="M70 288H606" fill="none" stroke="#D8DDD9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60" y="292.5" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="end">1</text>
+<path d="M70 208H606" fill="none" stroke="#D8DDD9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60" y="212.5" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="end">2</text>
+<path d="M70 128H606" fill="none" stroke="#D8DDD9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60" y="132.5" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="end">3 s</text>
+<text x="148" y="390" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#17211B" text-anchor="middle">1</text>
+<text x="259" y="390" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#17211B" text-anchor="middle">2</text>
+<text x="370" y="390" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#17211B" text-anchor="middle">4</text>
+<text x="481" y="390" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#17211B" text-anchor="middle">8</text>
+<text x="592" y="390" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#17211B" text-anchor="middle">18</text>
+<text x="370" y="412" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">threads that each engine may use</text>
+<path d="M148 140.1L259 251.1L370 301.5L481 328.1L592 339.4" fill="none" stroke="#59645E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M148 299.8L259 333.4L370 349.2L481 357.3L592 362.2" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M148 256.5L259 301.6L370 335.6L481 344.2L592 350.8" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 5"/>
+<circle cx="148" cy="140.07999999999998" r="4.5" fill="#F7F7F4" stroke="#59645E" stroke-width="2"/>
+<circle cx="259" cy="251.12" r="4.5" fill="#F7F7F4" stroke="#59645E" stroke-width="2"/>
+<circle cx="370" cy="301.52" r="4.5" fill="#F7F7F4" stroke="#59645E" stroke-width="2"/>
+<circle cx="481" cy="328.08" r="4.5" fill="#F7F7F4" stroke="#59645E" stroke-width="2"/>
+<circle cx="592" cy="339.36" r="4.5" fill="#F7F7F4" stroke="#59645E" stroke-width="2"/>
+<circle cx="148" cy="299.76" r="4.5" fill="#17211B"/>
+<circle cx="259" cy="333.44" r="4.5" fill="#17211B"/>
+<circle cx="370" cy="349.2" r="4.5" fill="#17211B"/>
+<circle cx="481" cy="357.28" r="4.5" fill="#17211B"/>
+<circle cx="592" cy="362.24" r="4.5" fill="#17211B"/>
+<rect x="144" y="252.48000000000002" width="8" height="8" rx="1" fill="#F7F7F4" stroke="#17211B" stroke-width="2"/>
+<rect x="255" y="297.6" width="8" height="8" rx="1" fill="#F7F7F4" stroke="#17211B" stroke-width="2"/>
+<rect x="366" y="331.6" width="8" height="8" rx="1" fill="#F7F7F4" stroke="#17211B" stroke-width="2"/>
+<rect x="477" y="340.16" width="8" height="8" rx="1" fill="#F7F7F4" stroke="#17211B" stroke-width="2"/>
+<rect x="588" y="346.8" width="8" height="8" rx="1" fill="#F7F7F4" stroke="#17211B" stroke-width="2"/>
+<path d="M148 218.5L259 238.9L370 244.7L481 243.4L592 245.3" fill="none" stroke="#F2148E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="148" cy="218.48" r="5.5" fill="#F2148E"/>
+<circle cx="259" cy="238.88" r="5.5" fill="#F2148E"/>
+<circle cx="370" cy="244.72" r="5.5" fill="#F2148E"/>
+<circle cx="481" cy="243.44" r="5.5" fill="#F2148E"/>
+<circle cx="592" cy="245.28" r="5.5" fill="#F2148E"/>
+<path d="M600 339.4L634 329.8H646" fill="none" stroke="#59645E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="334.8" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">Daft</text>
+<text x="808" y="334.8" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B" text-anchor="end">0.36 s</text>
+<path d="M600 350.8L634 350.8H646" fill="none" stroke="#59645E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="355.8" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">DataFusion</text>
+<text x="808" y="355.8" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B" text-anchor="end">0.21 s</text>
+<path d="M600 362.2L634 371.8H646" fill="none" stroke="#59645E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="376.8" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">Polars</text>
+<text x="808" y="376.8" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B" text-anchor="end">0.07 s</text>
+<path d="M601 245.28H646" fill="none" stroke="#F2148E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="654" y="250.28" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#C50E72">Pandas</text>
+<text x="808" y="250.28" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#C50E72" text-anchor="end">1.53 s</text>
+<text x="135" y="223.48" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#C50E72" text-anchor="end">1.87 s</text>
+<text x="135" y="304.76" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B" text-anchor="end">0.85 s</text>
+<text x="135" y="261.48" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B" text-anchor="end">1.39 s</text>
+<text x="135" y="145.07999999999998" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B" text-anchor="end">2.85 s</text>
+<path d="M32 436h776" fill="none" stroke="#D8DDD9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="32" y="464" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="600" fill="#17211B">Why: Pandas leaves 16 of 18 cores idle</text>
+<text x="808" y="464" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="end">box: 18 cores for one run; filled: in use</text>
+<rect x="32" y="480" width="300" height="108" rx="0" fill="#FFFFFF" stroke="#59645E" stroke-width="1"/>
+<rect x="32" y="579.6" width="300" height="8.399999999999999" rx="0" fill="#F2148E" stroke="none" stroke-width="1.5"/>
+<text x="32" y="608" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#C50E72">Pandas: 1.4 cores for 1.53 s</text>
+<rect x="366.01973055193395" y="480" width="14.080834419817469" height="108" rx="0" fill="#FFFFFF" stroke="#59645E" stroke-width="1"/>
+<rect x="366.01973055193395" y="511.2" width="14.080834419817469" height="76.80000000000001" rx="0" fill="#17211B" stroke="none" stroke-width="1.5"/>
+<text x="390.1005649717514" y="540" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">Polars</text>
+<text x="390.1005649717514" y="560" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">13 cores</text><text x="390.1005649717514" y="579" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">for 0.07 s</text>
+<rect x="490.12029552368534" y="480" width="42.04693611473272" height="108" rx="0" fill="#FFFFFF" stroke="#59645E" stroke-width="1"/>
+<rect x="490.12029552368534" y="545.4" width="42.04693611473272" height="42.599999999999994" rx="0" fill="#17211B" stroke="none" stroke-width="1.5"/>
+<text x="542.1672316384181" y="540" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">DataFusion</text>
+<text x="542.1672316384181" y="560" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">7 cores</text><text x="542.1672316384181" y="579" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">for 0.21 s</text>
+<rect x="661.986962190352" y="480" width="70.01303780964798" height="108" rx="0" fill="#FFFFFF" stroke="#59645E" stroke-width="1"/>
+<rect x="661.986962190352" y="507.6" width="70.01303780964798" height="80.4" rx="0" fill="#17211B" stroke="none" stroke-width="1.5"/>
+<text x="742" y="540" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">Daft</text>
+<text x="742" y="560" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">13 cores</text><text x="742" y="579" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">for 0.36 s</text>
+</svg>

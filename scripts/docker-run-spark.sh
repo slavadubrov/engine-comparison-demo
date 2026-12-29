@@ -10,6 +10,5 @@ docker compose exec app spark-submit \
     --conf spark.hadoop.fs.s3a.access.key=minioadmin \
     --conf spark.hadoop.fs.s3a.secret.key=minioadmin \
     --conf spark.hadoop.fs.s3a.path.style.access=true \
-    --packages org.apache.hadoop:hadoop-aws:3.4.1 \
     src/engine_comparison/distributed/spark_etl.py "$@"
 

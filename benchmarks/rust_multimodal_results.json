@@ -1,6 +1,5 @@
 {
   "benchmark": "multimodal",
-  "timestamp": "2026-10-02T18:50:18.338902+00:00",
   "dataset": {
     "images": 500,
     "name": "Food-101",
@@ -11,7 +10,18 @@
   },
   "results": {
     "Rust image": {
-      "Total Pipeline": 0.098385166
+      "Total Pipeline": 0.046426667
     }
+  },
+  "run_seconds": {
+    "Rust image": [
+      0.046921375,
+      0.046426667,
+      0.045676167
+    ]
+  },
+  "timestamp": "2026-12-29T20:35:17+00:00",
+  "versions": {
+    "Rust image": "0.25.10"
   }
 }

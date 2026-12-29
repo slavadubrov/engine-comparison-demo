@@ -1,5 +1,7 @@
-# Engine Comparison Demo - Distributed Computing Stack
-# GPU-enabled services for Spark, Ray, and Daft pipelines
+# Containers for the Spark, Ray and Daft scripts. docs/distributed.md says which
+# ones a script needs. Do not start all of them.
+#
+# The stack does not start now: minio/minio and minio/mc are gone from Docker Hub.
 
 services:
   # =========================================================================
@@ -73,11 +75,6 @@ services:
       resources:
         limits:
           memory: 10g
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
     environment:
       - SPARK_MODE=worker
       - SPARK_MASTER_URL=spark://spark-master:7077
@@ -184,8 +181,6 @@ services:
       - ./benchmarks:/app/benchmarks
       - ./notebook:/app/notebook
     depends_on:
-      - spark-master
-      - ray-head
       - minio
     stdin_open: true
     tty: true
