@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="722" viewBox="0 0 840 722" role="img" preserveAspectRatio="xMidYMid meet" data-visual-system="byte-diagram-v2" data-theme="light" aria-labelledby="ec-same-query-four-engines-title ec-same-query-four-engines-desc" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
+<title id="ec-same-query-four-engines-title">The same query in four engines: only Pandas runs step by step</title><desc id="ec-same-query-four-engines-desc">The five steps of the timed query with the call that each engine uses. Read 41,169,720 trips, 4 of 19 columns; keep 28,023,627 trips with a fare above 10 dollars; join 265 zones, no trip is lost; sum up 261 zones; sort by revenue and keep 20. Pandas runs every step at once and gets the names of the four columns from the script. Polars, DataFusion and Daft first plan the five steps and then run them together in collect, to_arrow_table and collect. The first rows of the answer are JFK Airport with 1,874,485 trips and 156,666,506 dollars, LaGuardia Airport and Midtown Center. The script compares all 20 rows and stops when one engine differs.</desc>
+<style data-visual-system="byte-diagram-v2">* { animation: none !important; }</style>
+<defs><marker id="ec-same-query-four-engines-arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#17211B"/></marker><marker id="ec-same-query-four-engines-arrow-fail" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#F2148E"/></marker></defs>
+<rect width="840" height="722" rx="14" fill="#F7F7F4"/>
+<text x="32" y="48" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700" fill="#17211B">The same query in four engines: only Pandas runs step by step</text><text x="32" y="72" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#59645E">tabular.py times all of it, from opening the files to the 20 rows</text>
+<text x="329" y="116" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="600" fill="#17211B" text-anchor="middle">Pandas</text>
+<text x="329" y="135" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">runs each step</text>
+<text x="467" y="116" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="600" fill="#17211B" text-anchor="middle">Polars</text>
+<text x="467" y="135" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">plans the steps</text>
+<text x="605" y="116" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="600" fill="#17211B" text-anchor="middle">DataFusion</text>
+<text x="605" y="135" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">plans the steps</text>
+<text x="743" y="116" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="600" fill="#17211B" text-anchor="middle">Daft</text>
+<text x="743" y="135" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">plans the steps</text>
+<rect x="402" y="148" width="130" height="318" rx="10" fill="#F7F7F4" stroke="#59645E" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="540" y="148" width="130" height="318" rx="10" fill="#F7F7F4" stroke="#59645E" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="678" y="148" width="130" height="318" rx="10" fill="#F7F7F4" stroke="#59645E" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="32" y="159" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">read 4 of 19 columns</text>
+<text x="32" y="177" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#17211B">41,169,720 trips</text>
+<rect x="32" y="185" width="200" height="6" rx="0" fill="#17211B" stroke="none" stroke-width="1.5"/>
+<rect x="264" y="148" width="130" height="46" rx="8" fill="#FDECF5" stroke="#F2148E" stroke-width="2.5"/>
+<text x="329" y="167" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">read_parquet()</text>
+<text x="329" y="184" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#C50E72" text-anchor="middle">columns=[…]</text>
+<text x="467" y="175.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">scan_parquet()</text>
+<text x="605" y="175.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">FROM trips</text>
+<text x="743" y="175.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">read_parquet()</text>
+<path d="M329 194V212" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ec-same-query-four-engines-arrow-flow)"/>
+<text x="32" y="227" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">keep fares above $10</text>
+<text x="32" y="245" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#17211B">28,023,627 trips</text>
+<rect x="32" y="253" width="136.1370784158843" height="6" rx="0" fill="#17211B" stroke="none" stroke-width="1.5"/>
+<rect x="264" y="216" width="130" height="46" rx="8" fill="#FFFFFF" stroke="#17211B" stroke-width="1.5"/>
+<text x="329" y="243.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">df[df[…] &gt; 10]</text>
+<text x="467" y="243.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.filter()</text>
+<text x="605" y="243.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">WHERE</text>
+<text x="743" y="243.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.where()</text>
+<path d="M329 262V280" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ec-same-query-four-engines-arrow-flow)"/>
+<text x="32" y="295" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">join the 265 zones</text>
+<text x="32" y="313" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#17211B">28,023,627, no trip is lost</text>
+<rect x="32" y="321" width="136.1370784158843" height="6" rx="0" fill="#17211B" stroke="none" stroke-width="1.5"/>
+<rect x="264" y="284" width="130" height="46" rx="8" fill="#FFFFFF" stroke="#17211B" stroke-width="1.5"/>
+<text x="329" y="311.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">.merge()</text>
+<text x="467" y="311.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.join()</text>
+<text x="605" y="311.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">INNER JOIN</text>
+<text x="743" y="311.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.join()</text>
+<path d="M329 330V348" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ec-same-query-four-engines-arrow-flow)"/>
+<text x="32" y="363" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">sum up by zone</text>
+<text x="32" y="381" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#17211B">261 zones</text>
+<rect x="32" y="389" width="1.5" height="6" rx="0" fill="#17211B" stroke="none" stroke-width="1.5"/>
+<rect x="264" y="352" width="130" height="46" rx="8" fill="#FFFFFF" stroke="#17211B" stroke-width="1.5"/>
+<text x="329" y="371" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">.groupby()</text>
+<text x="329" y="388" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">.agg()</text>
+<text x="467" y="371" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.group_by()</text>
+<text x="467" y="388" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.agg()</text>
+<text x="605" y="371" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">GROUP BY</text>
+<text x="605" y="388" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">SUM COUNT AVG</text>
+<text x="743" y="371" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.groupby()</text>
+<text x="743" y="388" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.agg()</text>
+<path d="M329 398V416" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ec-same-query-four-engines-arrow-flow)"/>
+<text x="32" y="431" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">sort by revenue</text>
+<text x="32" y="449" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#17211B">the first 20</text>
+<rect x="32" y="457" width="1.5" height="6" rx="0" fill="#17211B" stroke="none" stroke-width="1.5"/>
+<rect x="264" y="420" width="130" height="46" rx="8" fill="#FFFFFF" stroke="#17211B" stroke-width="1.5"/>
+<text x="329" y="439" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">.sort_values()</text>
+<text x="329" y="456" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">.head(20)</text>
+<text x="467" y="439" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.sort()</text>
+<text x="467" y="456" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.head(20)</text>
+<text x="605" y="439" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">ORDER BY</text>
+<text x="605" y="456" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">LIMIT 20</text>
+<text x="743" y="439" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.sort()</text>
+<text x="743" y="456" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">.limit(20)</text>
+<text x="32" y="506" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">run the plan</text>
+<text x="32" y="524" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#17211B">all five steps, on many cores</text>
+<path d="M467 466V484" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ec-same-query-four-engines-arrow-flow)"/>
+<rect x="402" y="488" width="130" height="46" rx="8" fill="#FFFFFF" stroke="#17211B" stroke-width="1.5"/>
+<text x="467" y="515.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">collect</text>
+<path d="M467 534V552" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ec-same-query-four-engines-arrow-flow)"/>
+<path d="M605 466V484" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ec-same-query-four-engines-arrow-flow)"/>
+<rect x="540" y="488" width="130" height="46" rx="8" fill="#FFFFFF" stroke="#17211B" stroke-width="1.5"/>
+<text x="605" y="515.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">to_arrow_table</text>
+<path d="M605 534V552" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ec-same-query-four-engines-arrow-flow)"/>
+<path d="M743 466V484" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ec-same-query-four-engines-arrow-flow)"/>
+<rect x="678" y="488" width="130" height="46" rx="8" fill="#FFFFFF" stroke="#17211B" stroke-width="1.5"/>
+<text x="743" y="515.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">collect</text>
+<path d="M743 534V552" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ec-same-query-four-engines-arrow-flow)"/>
+<path d="M329 466V552" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ec-same-query-four-engines-arrow-flow)"/>
+<rect x="264" y="556" width="544" height="104" rx="10" fill="#FFFFFF" stroke="#0B6B45" stroke-width="1.5"/>
+<text x="278" y="581" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">Queens</text>
+<text x="362" y="581" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">JFK Airport</text>
+<text x="630" y="581" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B" text-anchor="end">1,874,485 trips</text>
+<text x="794" y="581" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#17211B" text-anchor="end">$156,666,506</text>
+<text x="278" y="602" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">Queens</text>
+<text x="362" y="602" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">LaGuardia Airport</text>
+<text x="630" y="602" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B" text-anchor="end">1,259,832 trips</text>
+<text x="794" y="602" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#17211B" text-anchor="end">$86,962,288</text>
+<text x="278" y="623" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">Manhattan</text>
+<text x="362" y="623" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">Midtown Center</text>
+<text x="630" y="623" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B" text-anchor="end">1,339,836 trips</text>
+<text x="794" y="623" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#17211B" text-anchor="end">$39,710,078</text>
+<text x="278" y="646" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">17 more rows, each with the mean tip</text>
+<path d="M33 569l4 5l7 -10" fill="none" stroke="#0B6B45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="52" y="574" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0B6B45">the same 20 rows</text>
+<text x="32" y="594" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#17211B">The script compares them to</text><text x="32" y="612" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#17211B">the cent and stops when</text><text x="32" y="630" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#17211B">one engine differs.</text>
+<path d="M32 678h776" fill="none" stroke="#D8DDD9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="32" y="702" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#C50E72">columns=[…]</text>
+<text x="126" y="702" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">The script names the four columns for Pandas. The others find them in the query.</text>
+</svg>
