@@ -1,5 +1,7 @@
 """All four engines on six trips, a table that is small enough to check by hand."""
 
+import os
+
 import polars as pl
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -61,6 +63,8 @@ def limits():
 
 def test_thread_limit():
     assert tabular.with_threads(2, limits) == (2, 2, 2)
+    # Daft in the new process must not get the memory settings of Polars.
+    assert "_RJEM_MALLOC_CONF" not in os.environ
 
 
 def test_other_rows_stop_a_limited_run(files):

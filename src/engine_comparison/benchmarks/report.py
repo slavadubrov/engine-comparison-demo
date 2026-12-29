@@ -1,8 +1,7 @@
 """Result files, tables and bar charts of the benchmarks.
 
 A result file holds one benchmark run. The Python scripts and the Rust program
-write the same keys. Only the Python scripts add the versions and the seconds
-of every single run.
+write the same keys. Only the Python scripts add the number of cores and threads.
 """
 
 from __future__ import annotations

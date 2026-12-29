@@ -94,6 +94,28 @@ def trips_pattern(year: int = DEFAULT_TAXI_YEAR) -> str:
     return str(TAXI_DIR / f"yellow_tripdata_{year}-*.parquet")
 
 
+def _align_columns(trip_files: list[Path]) -> None:
+    """Rewrite each file that has other column types than the last month.
+
+    January 2023 stores the zones as int64, the other months of that year as int32,
+    and it writes airport_fee in lower case. Polars and DataFusion do not read such
+    files together.
+    """
+    expected = pq.read_schema(trip_files[-1])
+    for path in trip_files[:-1]:
+        schema = pq.read_schema(path)
+        if schema.equals(expected):
+            continue
+        if [n.lower() for n in schema.names] != [n.lower() for n in expected.names]:
+            raise ValueError(
+                f"{path.name} has other columns than {trip_files[-1].name}"
+            )
+        table = pq.read_table(path).rename_columns(expected.names).cast(expected)
+        part = path.with_name(f"{path.name}.part")
+        pq.write_table(table, part, compression="zstd")
+        part.replace(path)
+
+
 def load_nyc_taxi(year: int = DEFAULT_TAXI_YEAR) -> tuple[list[Path], Path]:
     """Return the trip files of the year and the zone table. Download what is missing."""
     trip_files = []
@@ -102,6 +124,7 @@ def load_nyc_taxi(year: int = DEFAULT_TAXI_YEAR) -> tuple[list[Path], Path]:
         if not path.exists():
             _download(TAXI_TRIPS_URL.format(year=year, month=month), path)
         trip_files.append(path)
+    _align_columns(trip_files)
 
     zones_path = TAXI_DIR / "taxi_zone_lookup.csv"
     if not zones_path.exists():

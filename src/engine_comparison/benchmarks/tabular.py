@@ -234,6 +234,9 @@ def with_threads(n: int, fn: Callable, *args):
     """Call fn in a new process, in which every engine uses at most n threads."""
     # Polars and the runtime of DataFusion read their limit only once, when they start.
     os.environ["POLARS_MAX_THREADS"] = os.environ["TOKIO_WORKER_THREADS"] = str(n)
+    # Polars writes its memory settings to this variable. Daft in the new process would read
+    # them too and run about 30% faster than with its own.
+    os.environ.pop("_RJEM_MALLOC_CONF", None)
     spawn = multiprocessing.get_context("spawn")
     with ProcessPoolExecutor(1, spawn, limit_threads, (n,)) as pool:
         return pool.submit(fn, *args).result()
@@ -266,8 +269,7 @@ def main() -> None:
         "--year",
         type=int,
         default=DEFAULT_TAXI_YEAR,
-        # January 2023 has other column types than the other months of that year.
-        help="year of the taxi trips (default: %(default)s); 2023 does not work",
+        help="year of the taxi trips (default: %(default)s)",
     )
     parser.add_argument(
         "--runs",

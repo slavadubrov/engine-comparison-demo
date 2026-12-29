@@ -20,7 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 # For the Spark, Ray Data and Daft scripts in src/engine_comparison/distributed.
 distributed = [
-    "pyspark>=4.1.1",
+    "pyspark==4.1.1", # the version of Spark in the Dockerfile
     "ray[data, client]>=2.53.0",
     "torch>=2.10.0",
     "torchvision>=0.25.0",

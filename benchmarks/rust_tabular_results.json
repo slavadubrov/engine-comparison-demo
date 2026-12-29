@@ -1,13 +1,23 @@
 {
   "benchmark": "tabular",
-  "timestamp": "2026-10-02T18:50:18.059648+00:00",
   "dataset": {
     "name": "NYC Yellow Taxi",
     "rows": 41169720
   },
   "results": {
     "Polars-rs": {
-      "ETL Pipeline": 0.690945583
+      "ETL Pipeline": 0.093555584
     }
+  },
+  "run_seconds": {
+    "Polars-rs": [
+      0.120384834,
+      0.093555584,
+      0.092063083
+    ]
+  },
+  "timestamp": "2026-12-29T20:35:17+00:00",
+  "versions": {
+    "Polars-rs": "0.55.2"
   }
 }
